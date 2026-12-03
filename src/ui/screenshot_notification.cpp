@@ -55,7 +55,11 @@ bool showHyprlandNotification(const QString& title, const QString& body, int del
 
 bool showSystemNotification(const QString& title, const QString& body, const QString& imagePath, int deliveryTimeoutMs) {
     QStringList arguments{
+#ifdef HYPRCAPTURE_NIRI_BUILD
+        QStringLiteral("--app-name=NiriCapture"),
+#else
         QStringLiteral("--app-name=HyprCapture"),
+#endif
         QStringLiteral("--urgency=low"),
         QStringLiteral("--expire-time=%1").arg(kNotificationTimeoutMs),
     };
@@ -65,7 +69,11 @@ bool showSystemNotification(const QString& title, const QString& body, const QSt
     } else {
         arguments << QStringLiteral("--icon=camera-photo");
     }
+#ifdef HYPRCAPTURE_NIRI_BUILD
+    arguments << (title.isEmpty() ? QStringLiteral("NiriCapture") : title) << body;
+#else
     arguments << (title.isEmpty() ? QStringLiteral("HyprCapture") : title) << body;
+#endif
     // notify-send returns after the notification daemon replies to Notify;
     // without --wait it does not wait for the popup to expire or be dismissed.
     return launchNotification(trustedSystemProgram(QStringLiteral("notify-send")), arguments, deliveryTimeoutMs);

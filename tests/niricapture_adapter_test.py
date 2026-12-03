@@ -103,6 +103,26 @@ class Adapter(unittest.TestCase):
         self.assertEqual(len(result["session"]["monitors"]), 2)
         self.assertEqual(result["session"]["defaults"]["fullscreenScope"], "all")
 
+    def test_screen_named_output(self):
+        result = self.result("screen", "--output", "DP-1")
+        self.assertEqual([m["name"] for m in result["session"]["monitors"]], ["DP-1"])
+        self.assertTrue(result["session"]["monitors"][0]["focused"])
+
+    def test_unknown_output_is_rejected(self):
+        proc = self.invoke("screen", "--output", "DP-3")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("no active niri output", proc.stderr)
+        self.assertFalse(self.out.exists())
+
+    def test_record_is_delegated_to_niricapture_record(self):
+        recorder = self.base / "niricapture-record"
+        recorder.write_text(f"#!{sys.executable}\nimport json,os,sys\n"
+                            "open(os.environ['MOCK_RESULT'],'w').write(json.dumps(sys.argv[1:]))\n")
+        recorder.chmod(0o700)
+        proc = self.invoke("record", "toggle", "--target", "region")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(self.out.read_text()), ["toggle", "--target", "region"])
+
     def test_window_uses_niri_native_action(self):
         result = self.result("window")
         self.assertEqual(result["niri_args"], ["msg", "action", "screenshot-window", "--show-pointer=false"])

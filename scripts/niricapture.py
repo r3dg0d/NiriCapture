@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Translate niri output capture into a private HyprCapture UI session."""
+"""niricapture: screenshots with annotation for the niri compositor.
+
+Captures frozen output images with grim, reads the output layout and focus
+over niri IPC, and opens them in the HyprCapture editor (hyprcapture-ui).
+`niricapture record ...` runs niricapture-record.
+"""
 
 import argparse
 import json
@@ -12,8 +17,8 @@ import sys
 import tempfile
 import uuid
 
-from PIL import Image
 
+VERSION = "0.1.0"
 MIB = 1024 * 1024
 MAX_ARTIFACT_BYTES = 512 * MIB
 MAX_SESSION_BYTES = 768 * MIB
@@ -79,6 +84,8 @@ def runtime_root():
 
 
 def capture_output(layout, scratch, idx, cursor, remaining):
+    from PIL import Image  # imported lazily so --help works without Pillow
+
     png = scratch / f"monitor-{idx}.png"
     rgba = scratch / f"monitor-{idx}.rgba"
     with png.open("xb") as out:
@@ -97,15 +104,30 @@ def capture_output(layout, scratch, idx, cursor, remaining):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="niricapture", description=__doc__)
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["record"]:
+        recorder = Path(__file__).resolve().with_name("niricapture-record")
+        target = str(recorder) if recorder.exists() else "niricapture-record"
+        os.execvp(target, [target, *argv[1:]])
+    parser = argparse.ArgumentParser(
+        prog="niricapture", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description=__doc__,
+        epilog="modes:\n  region   frozen desktop, drag a region, annotate, save or copy\n"
+               "  screen   quick screenshot of the focused output (--all: every output)\n"
+               "  window   niri's native focused-window screenshot\n"
+               "  record   screen recording; see `niricapture record --help`")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
     parser.add_argument("mode", nargs="?", default="region", choices=("region", "screen", "window"),
                         help="interactive frozen desktop, quick focused screen, or native focused window")
     parser.add_argument("--cursor", action="store_true", help="include the mouse pointer in capture")
     parser.add_argument("--all", action="store_true", help="capture all screens in screen mode")
+    parser.add_argument("--output", help="capture this output (connector name) in screen mode")
     parser.add_argument("--save-dir", type=Path, help="custom save directory for the Qt capture UI")
     args = parser.parse_args(argv)
-    if args.all and args.mode != "screen":
-        parser.error("--all requires screen mode")
+    if (args.all or args.output) and args.mode != "screen":
+        parser.error("--all and --output require screen mode")
+    if args.all and args.output:
+        parser.error("--all and --output are mutually exclusive")
     if args.save_dir and args.mode == "window":
         parser.error("window uses niri's configured screenshot path")
     if not os.environ.get("NIRI_SOCKET") or not os.environ.get("WAYLAND_DISPLAY"):
@@ -120,7 +142,12 @@ def main(argv=None):
     outputs = query("outputs")
     focused = query("focused-output")
     layouts = output_layout(outputs, (focused or {}).get("name"))
-    if args.mode == "screen" and not args.all:
+    if args.mode == "screen" and args.output:
+        layouts = [m for m in layouts if m["name"] == args.output]
+        if not layouts:
+            raise RuntimeError(f"no active niri output named {args.output!r}")
+        layouts[0]["focused"] = True
+    elif args.mode == "screen" and not args.all:
         layouts = [m for m in layouts if m["focused"]]
 
     root = runtime_root()

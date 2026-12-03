@@ -5833,7 +5833,11 @@ void CaptureOverlay::saveImage(const QImage& image,
                 for (const auto& path : savedScreens)
                     hyprcapture::ui::showScreenshotNotification(defaults, mode, filenameMetadata, path);
                 if (extraScreenFailed)
+#ifdef HYPRCAPTURE_NIRI_BUILD
+                    hyprcapture::ui::showNotification(defaults.notificationBackend, QStringLiteral("NiriCapture"), tr("Could not save one or more monitor images."));
+#else
                     hyprcapture::ui::showNotification(defaults.notificationBackend, tr("HyprCapture"), tr("Could not save one or more monitor images."));
+#endif
                 if (result->showThumbnail && !thumbnailStarted)
                     self->showThumbnail(defaults.screenshotFormat == "heic" ? saveThumbnailPreview(image, self->m_defaults) : result->savedPath,
                                         result->savedPath, result->restoreClipboardPath, hdrImage, image);
