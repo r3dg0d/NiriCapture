@@ -5,7 +5,14 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
+option(HYPRCAPTURE_NIRI_ONLY "Build the niri launcher and UI without the Hyprland plugin" OFF)
 option(BUILD_TESTING "Build the optional HyprCapture test suite" OFF)
+if(HYPRCAPTURE_NIRI_ONLY AND BUILD_TESTING)
+  message(FATAL_ERROR "Use the separate niri adapter tests with HYPRCAPTURE_NIRI_ONLY")
+endif()
+if(HYPRCAPTURE_NIRI_ONLY)
+  add_compile_definitions(HYPRCAPTURE_NIRI_BUILD=1)
+endif()
 include(CTest)
 include(GNUInstallDirs)
 
@@ -34,10 +41,16 @@ add_compile_options(
   --no-gnu-unique
 )
 
+if(NOT HYPRCAPTURE_NIRI_ONLY)
 add_executable(hyprcapture-shot src/shot/main.cpp)
 set_target_properties(hyprcapture-shot PROPERTIES AUTOMOC OFF)
 target_include_directories(hyprcapture-shot PRIVATE src)
 install(TARGETS hyprcapture-shot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+else()
+  install(PROGRAMS scripts/niricapture.py DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME niricapture)
+  install(PROGRAMS scripts/niricapture-record DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 
 include(cmake/Ocr.cmake)
 # Native HDR presentation is independent of the SDR Qt raster backing store.
@@ -89,6 +102,7 @@ if(HYPRCAPTURE_GAINMAP_HEIC)
 endif()
 include_directories(${OpenCV_INCLUDE_DIRS})
 
+if(NOT HYPRCAPTURE_NIRI_ONLY)
 set(HYPRLAND_SOURCE_DIR "" CACHE PATH "Optional Hyprland source checkout to use for plugin headers")
 set(HYPRLAND_INCLUDE_DIRS ${HYPR_DEPS_INCLUDE_DIRS})
 
@@ -151,6 +165,8 @@ target_link_directories(hyprcapture PRIVATE ${HYPR_DEPS_LIBRARY_DIRS} ${LUA_LIBR
 target_link_libraries(hyprcapture PRIVATE ${HYPR_DEPS_LIBRARIES} ${LUA_LIBRARIES} nlohmann_json::nlohmann_json)
 target_link_libraries(hyprcapture PRIVATE PkgConfig::FFMPEG_MUX)
 target_link_options(hyprcapture PRIVATE -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack)
+
+endif()
 
 add_executable(hyprcapture-ui
   src/audio/helper.cpp
@@ -642,7 +658,9 @@ if(BUILD_TESTING)
 
 endif()
 
-install(TARGETS hyprcapture LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+if(NOT HYPRCAPTURE_NIRI_ONLY)
+  install(TARGETS hyprcapture LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+endif()
 install(TARGETS hyprcapture-ui RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY resources/licenses/ DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/hyprcapture)
 

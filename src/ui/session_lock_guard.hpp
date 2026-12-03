@@ -33,6 +33,7 @@ class SessionLockGuard : public QObject {
     static int connectToCompositor();
     void setStartupControl(int fd) { m_startupFd = fd; }
     bool cancelled();
+    void endNiriCapture();
     bool captureCancelled() const { return m_captureCancelled; }
     bool filterEvent(QObject* object, QEvent* event);
 

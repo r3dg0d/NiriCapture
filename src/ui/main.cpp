@@ -1333,6 +1333,20 @@ int main(int argc, char** argv) {
         });
     }
 
+#ifdef HYPRCAPTURE_NIRI_BUILD
+    if (!quick && qEnvironmentVariableIsSet("HYPRCAPTURE_NIRI")) {
+        // Drop a pending frozen view when the niri layer surface loses app
+        // focus after activation. The compositor still prevents lock-screen
+        // input and does not show the ordinary overlay above the lock layer.
+        QObject::connect(&app, &QGuiApplication::applicationStateChanged, &app,
+            [&, activated = false](Qt::ApplicationState state) mutable {
+                if (state == Qt::ApplicationActive)
+                    activated = true;
+                else if (activated)
+                    sessionLock.endNiriCapture();
+            });
+    }
+#endif
     hyprcapture::ui::traceTiming(QStringLiteral("ui.show_begin"));
     for (CaptureOverlay* candidate : overlays) {
         candidate->show();

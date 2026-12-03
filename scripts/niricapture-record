@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Optional portal-based recorder. No privileged KMS access and no broad pkill.
+set -euo pipefail
+unit=niricapture-recording.service
+case "${1:-}" in
+  stop)
+    [[ $# == 1 ]] || exit 2
+    exec systemctl --user stop "$unit"
+    ;;
+  status)
+    [[ $# == 1 ]] || exit 2
+    exec systemctl --user status "$unit" --no-pager
+    ;;
+  start)
+    [[ $# -le 2 ]] || exit 2
+    : "${WAYLAND_DISPLAY:?Run from your niri Wayland session}"
+    : "${NIRI_SOCKET:?Run from your niri Wayland session}"
+    recorder=$(command -v gpu-screen-recorder) ||
+      { printf '%s\n' 'gpu-screen-recorder must be installed for the optional recorder.' >&2; exit 1; }
+    audio=()
+    case "${2:-system}" in
+      system) audio=(-a default_output) ;;
+      mic) audio=(-a default_input) ;;
+      both) audio=(-a default_output -a default_input) ;;
+      none) ;;
+      *) printf '%s\n' 'Choose system, mic, both, or none.' >&2; exit 2 ;;
+    esac
+    videos=$(command -v xdg-user-dir >/dev/null && xdg-user-dir VIDEOS || true)
+    dir="${NIRICAPTURE_VIDEO_DIR:-${videos:-$HOME/Videos}/Recordings}"
+    mkdir -p -- "$dir"
+    dir=$(cd -- "$dir" && pwd -P)
+    stamp=$(date '+%F_%H-%M-%S_%N')
+    file="$dir/niri-$stamp.mkv"
+    systemd-run --user --quiet --collect --unit="$unit" --service-type=exec \
+      --property=KillSignal=SIGINT --property=KillMode=mixed --property=TimeoutStopSec=20s \
+      --property=UMask=0077 \
+      --setenv="WAYLAND_DISPLAY=$WAYLAND_DISPLAY" --setenv="NIRI_SOCKET=$NIRI_SOCKET" \
+      -- "$recorder" -w portal -f 60 "${audio[@]}" -o "$file"
+    printf 'Choose a source in the portal. Output: %s\n' "$file"
+    ;;
+  *)
+    printf '%s\n' 'Usage: niricapture-record {start [system|mic|both|none]|stop|status}' >&2
+    exit 2
+    ;;
+esac

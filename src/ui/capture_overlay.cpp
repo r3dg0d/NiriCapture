@@ -2710,7 +2710,8 @@ void CaptureOverlay::updateToolbarControlsForMode() {
     }
 
     if (m_recordToggle) {
-        const bool visible = !m_scrollResult && !hyprcapture::ui::shotResultEnabled();
+        const bool visible = !m_scrollResult && !hyprcapture::ui::shotResultEnabled() &&
+                             !qEnvironmentVariableIsSet("HYPRCAPTURE_NIRI");
         m_recordToggle->setVisible(visible);
         m_recordToggle->setFixedSize(visible ? QSize(36, 32) : QSize(0, 0));
     }

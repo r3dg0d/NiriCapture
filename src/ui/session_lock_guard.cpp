@@ -14,6 +14,9 @@
 #include <sys/un.h>
 
 namespace hyprcapture::ui {
+namespace {
+constexpr int kNiriCompositor = -2;
+}
 
 bool SessionLockApplication::notify(QObject* object, QEvent* event) {
     // Run before application/widget filters installed by editors or scrolling.
@@ -22,6 +25,12 @@ bool SessionLockApplication::notify(QObject* object, QEvent* event) {
 }
 
 int SessionLockGuard::connectToCompositor() {
+#ifdef HYPRCAPTURE_NIRI_BUILD
+    // niri itself owns lock-screen rendering and input confinement. It does
+    // not implement the HyprCapture plugin's socket or lock generations.
+    if (qEnvironmentVariableIsSet("HYPRCAPTURE_NIRI"))
+        return kNiriCompositor;
+#endif
     const auto path = sessionLockSocketPath();
     if (path.empty() || path.size() >= sizeof(sockaddr_un{}.sun_path)) return -1;
     const int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
@@ -75,13 +84,18 @@ bool SessionLockGuard::cancelled() {
         // Its original capture channel must retain that cancellation too.
         if (bytes == 6 && std::memcmp(command, "cancel", 6) == 0) { m_captureCancelled = true; cancel(); }
     }
-    if (!m_cancelled) {
+    if (!m_cancelled && m_fd != kNiriCompositor) {
         char state[16];
         const auto bytes = m_fd < 0 ? 0 : recv(m_fd, state, sizeof(state), MSG_PEEK | MSG_DONTWAIT);
         // Any packet after the handshake, EOF, or error closes the helper.
         if (bytes >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)) cancel();
     }
     return m_cancelled;
+}
+
+void SessionLockGuard::endNiriCapture() {
+    if (m_fd == kNiriCompositor)
+        cancel();
 }
 
 void SessionLockGuard::cancel() {
