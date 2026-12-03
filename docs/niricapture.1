@@ -1,0 +1,102 @@
+.TH NIRICAPTURE 1 "2026-12-02" "NiriCapture 0.1.0" "User Commands"
+.SH NAME
+niricapture, niricapture-record \- screen capture and recording for the niri compositor
+.SH SYNOPSIS
+.B niricapture
+.RI [ region | screen | window ]
+.RB [ \-\-cursor ]
+.RB [ \-\-all | \-\-output
+.IR NAME ]
+.RB [ \-\-save\-dir
+.IR DIR ]
+.br
+.B niricapture record
+.I ARGS...
+.br
+.B niricapture-record
+.BR start | toggle
+.RB [ \-t
+.IR screen | region | window ]
+.RB [ \-a
+.IR system | mic | none ]
+.RB [ \-o
+.IR NAME ]
+.RB [ \-\-fps
+.IR N ]
+.RB [ \-\-codec
+.IR ENCODER ]
+.RB [ \-\-container
+.IR mkv | mp4 ]
+.RB [ \-\-output\-dir
+.IR DIR ]
+.RB [ \-q ]
+.br
+.B niricapture-record
+.BR stop " [" \-q ]
+.br
+.B niricapture-record status
+.RB [ \-\-json ]
+.SH DESCRIPTION
+.B niricapture
+freezes the desktop with
+.BR grim (1),
+reads the output layout over niri IPC and opens the HyprCapture editor to
+select, annotate, save or copy a screenshot.
+.TP
+.B region
+Frozen desktop of every output; drag a region, annotate, save or copy (default).
+.TP
+.B screen
+Quick screenshot of the focused output, every output with
+.BR \-\-all ,
+or the output named by
+.BR \-\-output .
+.TP
+.B window
+niri's native focused-window screenshot (saved to niri's
+.B screenshot-path
+and the clipboard).
+.PP
+.B niricapture-record
+runs
+.BR wf-recorder (1)
+in the transient systemd user unit
+.BR niricapture-recording.service ,
+so only one recording runs per session and stopping always lets the encoder
+finalise the file.
+.B toggle
+stops the recording on this display when there is one, including a
+wf-recorder that a desktop shell started, and otherwise starts one.
+.B status
+exits 0 while recording and 1 otherwise;
+.B \-\-json
+prints the state for widgets.
+.SH ENVIRONMENT
+.TP
+.B NIRICAPTURE_VIDEO_DIR
+Recording directory (default: XDG Videos directory /Recordings).
+.TP
+.B NIRICAPTURE_CODEC
+FFmpeg encoder passed to wf-recorder, for example
+.BR h264_vaapi .
+.TP
+.B NIRICAPTURE_FPS
+Recording frame rate (default 60).
+.SH EXIT STATUS
+0 on success, 1 on failure (or not recording, for
+.BR status / stop ),
+2 on usage errors, 130 when a region selection is cancelled.
+.SH FILES
+.TP
+.I ~/.config/hyprcapture/
+Editor settings, shared with HyprCapture.
+.TP
+.I $XDG_RUNTIME_DIR/niricapture/
+Recording state and lock file.
+.SH SEE ALSO
+.BR niri (1),
+.BR grim (1),
+.BR slurp (1),
+.BR wf-recorder (1)
+.PP
+https://github.com/r3dg0d/NiriCapture

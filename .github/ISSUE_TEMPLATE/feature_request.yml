@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest an improvement for NiriCapture
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed solution
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This is niri-specific (editor-wide ideas belong upstream in HyprCapture)

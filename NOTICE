@@ -1,0 +1,29 @@
+NiriCapture
+Copyright (C) 2026 r3dg0d and NiriCapture contributors
+
+NiriCapture is a modified version of HyprCapture
+  https://github.com/gfhdhytghd/HyprCapture
+  Copyright (C) gfhdhytghd and HyprCapture contributors
+forked at upstream commit 8bdebbe46b812df30d43c79b3663b01c8f73ca2b (v0.7.0).
+
+Both are licensed under the GNU General Public License, version 3 only
+(GPL-3.0-only); see LICENSE. Third-party license texts bundled by upstream
+are in resources/licenses/.
+
+Modifications made in this fork (GPL-3.0 section 5a), starting 2026-12:
+
+- CMake option HYPRCAPTURE_NIRI_ONLY builds the Qt editor without the
+  Hyprland plugin, hyprcapture-shot, Lua or the FFmpeg muxer, and installs the
+  niri launchers, a desktop entry and a man page.
+- src/ui: under HYPRCAPTURE_NIRI_BUILD the editor accepts sessions from the
+  niri launcher, skips the Hyprland plugin's lock socket, keeps scratch files
+  out of /dev/shm, hides the Hyprland-only recorder toggle and brands
+  notifications as NiriCapture.
+- New: scripts/niricapture.py (grim + niri IPC screenshot launcher),
+  scripts/niricapture_record.py (wf-recorder recorder), nix/niricapture.nix,
+  nix/nixos-module.nix, nix/home-module.nix, a new flake.nix and default.nix,
+  tests/niricapture_*, packaging/niricapture.desktop, docs/niricapture.1,
+  and project documentation and CI.
+- Removed: the upstream changelog-site GitHub Pages workflow and the
+  Hyprland-pinned flake.lock. The upstream README is kept unchanged as
+  docs/HYPRCAPTURE-README.md.

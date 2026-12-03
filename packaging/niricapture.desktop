@@ -1,0 +1,29 @@
+[Desktop Entry]
+Type=Application
+Name=NiriCapture
+GenericName=Screenshot and Screen Recorder
+Comment=Capture and annotate screenshots or record the screen on niri
+Exec=niricapture region
+Icon=applets-screenshooter
+Terminal=false
+Categories=Utility;Graphics;
+Keywords=screenshot;screen;capture;record;recording;niri;wayland;
+OnlyShowIn=niri;
+StartupNotify=false
+Actions=screen;window;record-toggle;record-region;
+
+[Desktop Action screen]
+Name=Screenshot of the Focused Screen
+Exec=niricapture screen
+
+[Desktop Action window]
+Name=Screenshot of the Focused Window
+Exec=niricapture window
+
+[Desktop Action record-toggle]
+Name=Start or Stop Screen Recording
+Exec=niricapture-record toggle
+
+[Desktop Action record-region]
+Name=Record a Region
+Exec=niricapture-record toggle --target region

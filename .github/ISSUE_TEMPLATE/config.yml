@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/r3dg0d/NiriCapture/security/advisories/new
+    about: Report security problems privately.
+  - name: Editor issues that also affect Hyprland
+    url: https://github.com/gfhdhytghd/HyprCapture/issues
+    about: Problems in the shared HyprCapture editor belong upstream.

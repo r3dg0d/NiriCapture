@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in NiriCapture does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. niricapture-record toggle --target region
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NiriCapture version
+      placeholder: niricapture --version
+    validations:
+      required: true
+  - type: input
+    id: niri
+    attributes:
+      label: niri version and distribution
+      placeholder: niri --version; NixOS 26.11
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: GPU, number of monitors and scales, desktop shell (iNiR, …), install method.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Output of the failing command, and for recordings
+        `journalctl --user -u niricapture-recording.service -n 50`.
+        Remove anything private (paths, hostnames) before posting.
+      render: text

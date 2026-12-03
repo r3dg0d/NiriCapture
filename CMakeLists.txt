@@ -49,7 +49,9 @@ install(TARGETS hyprcapture-shot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 else()
   install(PROGRAMS scripts/niricapture.py DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME niricapture)
-  install(PROGRAMS scripts/niricapture-record DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(PROGRAMS scripts/niricapture_record.py DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME niricapture-record)
+  install(FILES packaging/niricapture.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+  install(FILES docs/niricapture.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 endif()
 
 include(cmake/Ocr.cmake)
